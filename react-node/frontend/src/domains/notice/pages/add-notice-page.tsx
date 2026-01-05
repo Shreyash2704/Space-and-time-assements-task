@@ -16,7 +16,7 @@ import { NoticeForm } from '../components';
 
 const initialState: NoticeFormProps = {
   title: '',
-  content: '',
+  description: '',
   status: 0,
   recipientType: 'EV',
   recipientRole: 0,
@@ -35,7 +35,12 @@ export const AddNotice = () => {
 
   const onSaveNotice = async (data: NoticeFormProps) => {
     try {
-      const result = await addNotice(data).unwrap();
+      // Convert recipientRole to null when recipientType is 'EV' (Everyone)
+      const payload = {
+        ...data,
+        recipientRole: data.recipientType === 'EV' || data.recipientRole === 0 ? null : data.recipientRole
+      };
+      const result = await addNotice(payload).unwrap();
       toast.info(result.message);
       navigate('/app/notices');
     } catch (error) {

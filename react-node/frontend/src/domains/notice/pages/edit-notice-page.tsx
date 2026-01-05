@@ -52,7 +52,12 @@ export const EditNotice = () => {
 
   const onSaveNotice = async (data: NoticeFormProps) => {
     try {
-      const result = await updateNotice({ id: id!, ...data }).unwrap();
+      // Convert recipientRole to null when recipientType is 'EV' (Everyone)
+      const payload = {
+        ...data,
+        recipientRole: data.recipientType === 'EV' || data.recipientRole === 0 ? null : data.recipientRole
+      };
+      const result = await updateNotice({ id: id!, ...payload }).unwrap();
       toast.info(result.message);
       navigate(`/app/notices/${id}`);
     } catch (error) {

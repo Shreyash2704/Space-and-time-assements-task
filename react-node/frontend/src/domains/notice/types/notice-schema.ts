@@ -21,7 +21,7 @@ export const NoticeFormSchema = z
     description: z.string().min(1, 'Description is required'),
     status: z.number().min(1, 'Status is required'),
     recipientType: z.enum(['EV', 'SP']),
-    recipientRole: z.number().optional(),
+    recipientRole: z.number().nullable().optional(),
     firstField: z.union([z.number(), z.string()]).optional()
   })
   .superRefine((value, ctx) => {

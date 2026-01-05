@@ -15,6 +15,18 @@ export const noticeApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getNotices: builder.query<NoticeData, void>({
       query: () => `/notices`,
+      transformResponse: (response: { notices: Array<{ get_notices?: any[] }> | any[] }) => {
+        // Handle the case where backend returns {"notices":[{"get_notices":[...]}]}
+        if (response?.notices && Array.isArray(response.notices) && response.notices.length > 0) {
+          const firstItem = response.notices[0];
+          // Check if it's the wrapped format with get_notices property
+          if (firstItem && typeof firstItem === 'object' && 'get_notices' in firstItem) {
+            return { notices: firstItem.get_notices || [] };
+          }
+        }
+        // Return as-is if already in correct format
+        return response as NoticeData;
+      },
       providesTags: (result) =>
         result?.notices?.map(({ id }) => {
           return { type: Tag.NOTICES, id };
